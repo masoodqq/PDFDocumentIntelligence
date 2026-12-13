@@ -7,6 +7,13 @@ from src.preprocessing.text_cleaner import clean_combined_claims
 from src.rag.chunk_loader import load_all_chunks, save_chunk_manifest
 from src.rag.vector_store import build_vector_store, print_search_results, search_vector_store
 from src.rag.qa_pipeline import print_rag_answer, run_rag_question, save_rag_responses
+from src.validation.claim_schema import save_claim_schema
+from src.extraction.claim_extractor import (
+    extract_claim_records,
+    save_claim_records,
+    save_claim_records_csv
+)
+
 
 def main():
 
@@ -91,6 +98,28 @@ def main():
     # Step 10: Save RAG answers to cache
     print("Saving RAG answers.....")
     rag_answers_path = save_rag_responses(output_dir=output_dir, rag_responses=rag_responses)
+
+    # Step 11: Save the structured extraction schema for ML-Ready claim records
+    claim_schema_path = save_claim_schema(output_dir=output_dir)
+
+    # Step 12: Extract Validated structured claim records from cleaned text
+    print("Extracting structured claim records...")
+    claim_records = extract_claim_records(settings=settings)
+    claim_records_path = save_claim_records(
+        output_dir=output_dir,
+        claim_records=claim_records
+    )
+
+    # Step 13: Export validated claim records as in ML-Ready CSV Dataset
+    print("Exporting claim records to csv...")
+    claim_dataset_path = save_claim_records_csv(
+        output_dir=output_dir,
+        claim_records=claim_records
+    )
+
+
+
+
 
 if __name__ == "__main__":
     main()
